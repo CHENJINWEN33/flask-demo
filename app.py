@@ -10,7 +10,7 @@ r = redis.Redis(host="redis", port=6379)
 @app.route("/")
 def home():
     count = r.incr("visits")
-    return f"Hello Docker! 你是第{count}位访客\n"
+    return f"Hello CI/CD! 你是第{count}位访客\n"
 
 @app.route("/ping")
 def ping():
