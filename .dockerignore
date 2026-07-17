@@ -1,0 +1,6 @@
+junk.bin
+.git
+__pycache__/
+*.pyc
+.env
+Dockerfile

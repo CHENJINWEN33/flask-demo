@@ -1,0 +1,4 @@
+junk.bin
+__pycache__/
+*.pyc
+.env
