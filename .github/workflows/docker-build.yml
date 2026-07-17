@@ -1,0 +1,38 @@
+name: build-and-push
+
+# 触发条件:只要往 main 分支 push,就跑下面的任务
+on:
+  push:
+    branches: ["main"]
+
+# GITHUB_TOKEN 的权限:读代码 + 写镜像仓库(GHCR)
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest   # GitHub 提供的临时虚拟机
+    steps:
+      # 1. 把仓库代码拉到这台临时机器上
+      - uses: actions/checkout@v4
+
+      # 2. 登录 GHCR。GITHUB_TOKEN 是 Actions 自动发的临时令牌,不用自己配密码
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # 3. 镜像名必须全小写,而账号名 CHENJINWEN33 是大写,这里转一下
+      - id: lower
+        run: echo "repo=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      # 4. 构建镜像并推到 GHCR,打两个标签:latest + 当次提交的 SHA
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ steps.lower.outputs.repo }}:latest
+            ghcr.io/${{ steps.lower.outputs.repo }}:${{ github.sha }}
